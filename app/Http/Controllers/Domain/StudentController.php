@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Domain;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Domain\StudentRequest;
 use App\Models\Pledge;
+use App\Models\ReadingLog;
 use App\Models\Student;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -61,6 +62,16 @@ class StudentController extends Controller
                     'sponsor' => ['id' => $pledge->sponsor->id, 'name' => $pledge->sponsor->name],
                     'cents_per_minute' => $pledge->cents_per_minute,
                     'max_cents' => $pledge->max_cents,
+                ]),
+            'readingLogs' => $student->readingLogs()
+                ->orderByDesc('read_on')
+                ->orderByDesc('id')
+                ->get()
+                ->map(fn (ReadingLog $log) => [
+                    'id' => $log->id,
+                    'read_on' => $log->read_on->toDateString(),
+                    'minutes' => $log->minutes,
+                    'note' => $log->note,
                 ]),
         ]);
     }

@@ -39,3 +39,14 @@ export type StudentPledge = Omit<Pledge, 'student_id' | 'sponsor_id'> & {
 export type SponsorPledge = Omit<Pledge, 'student_id' | 'sponsor_id'> & {
     student: Option;
 };
+
+export type ReadingLog = {
+    id: number;
+    read_on: string;
+    minutes: number;
+    note: string | null;
+};
+
+export type EditableReadingLog = ReadingLog & {
+    student_id: number;
+};

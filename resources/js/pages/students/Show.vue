@@ -6,13 +6,15 @@ import Heading from '@/components/Heading.vue';
 import { Button } from '@/components/ui/button';
 import { formatCents, formatRate } from '@/lib/money';
 import { create as createPledge, edit as editPledge } from '@/routes/pledges';
+import { create as createLog, edit as editLog } from '@/routes/reading-logs';
 import { show as showSponsor } from '@/routes/sponsors';
 import { edit, index, show } from '@/routes/students';
-import type { StudentPledge, StudentWithMinutes } from '@/types';
+import type { ReadingLog, StudentPledge, StudentWithMinutes } from '@/types';
 
 const props = defineProps<{
     student: StudentWithMinutes;
     pledges: StudentPledge[];
+    readingLogs: ReadingLog[];
 }>();
 
 setLayoutProps({
@@ -108,6 +110,61 @@ setLayoutProps({
                             <td class="px-4 py-2 text-right">
                                 <Link
                                     :href="editPledge(pledge.id)"
+                                    class="text-muted-foreground hover:underline"
+                                    >Edit</Link
+                                >
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="flex flex-col gap-3">
+            <div class="flex items-center justify-between gap-4">
+                <Heading variant="small" title="Reading log" />
+                <Button size="sm" as-child>
+                    <Link :href="createLog({ query: { student: student.id } })"
+                        >Log reading</Link
+                    >
+                </Button>
+            </div>
+            <p
+                v-if="readingLogs.length === 0"
+                class="text-sm text-muted-foreground"
+            >
+                No reading logged yet.
+            </p>
+            <div v-else class="overflow-x-auto rounded-xl border">
+                <table class="w-full text-sm">
+                    <thead class="bg-muted/50 text-left text-muted-foreground">
+                        <tr>
+                            <th class="px-4 py-2 font-medium">Date</th>
+                            <th class="px-4 py-2 text-right font-medium">
+                                Minutes
+                            </th>
+                            <th class="px-4 py-2 font-medium">Note</th>
+                            <th class="px-4 py-2"></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr
+                            v-for="log in readingLogs"
+                            :key="log.id"
+                            class="border-t"
+                        >
+                            <td class="px-4 py-2 tabular-nums">
+                                {{ log.read_on }}
+                            </td>
+                            <td class="px-4 py-2 text-right tabular-nums">
+                                {{ log.minutes }}
+                            </td>
+                            <td class="px-4 py-2 text-muted-foreground">
+                                {{ log.note }}
+                            </td>
+                            <td class="px-4 py-2 text-right">
+                                <Link
+                                    :href="editLog(log.id)"
                                     class="text-muted-foreground hover:underline"
                                     >Edit</Link
                                 >

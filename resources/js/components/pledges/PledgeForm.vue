@@ -1,16 +1,10 @@
 <script setup lang="ts">
 import { Form } from '@inertiajs/vue3';
 import InputError from '@/components/InputError.vue';
+import OptionSelect from '@/components/OptionSelect.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from '@/components/ui/select';
 import { centsToDollarInput, dollarsToCents } from '@/lib/money';
 import type { Option } from '@/types';
 import type { RouteFormDefinition } from '@/wayfinder';
@@ -27,8 +21,6 @@ const props = defineProps<{
     };
     submitLabel: string;
 }>();
-
-const asString = (id: number | null) => (id === null ? undefined : String(id));
 
 // The cap is typed in dollars; the server stores cents.
 function transform(data: Record<string, unknown>) {
@@ -52,47 +44,25 @@ const capDefault = centsToDollarInput(props.values.max_cents ?? null);
     >
         <div class="grid gap-2">
             <Label for="student_id">Student</Label>
-            <Select
+            <OptionSelect
+                id="student_id"
                 name="student_id"
-                :default-value="asString(values.student_id)"
-                required
-            >
-                <SelectTrigger id="student_id" class="w-full">
-                    <SelectValue placeholder="Choose a student" />
-                </SelectTrigger>
-                <SelectContent>
-                    <SelectItem
-                        v-for="student in students"
-                        :key="student.id"
-                        :value="String(student.id)"
-                    >
-                        {{ student.name }}
-                    </SelectItem>
-                </SelectContent>
-            </Select>
+                :options="students"
+                :default-value="values.student_id"
+                placeholder="Choose a student"
+            />
             <InputError :message="errors.student_id" />
         </div>
 
         <div class="grid gap-2">
             <Label for="sponsor_id">Sponsor</Label>
-            <Select
+            <OptionSelect
+                id="sponsor_id"
                 name="sponsor_id"
-                :default-value="asString(values.sponsor_id)"
-                required
-            >
-                <SelectTrigger id="sponsor_id" class="w-full">
-                    <SelectValue placeholder="Choose a sponsor" />
-                </SelectTrigger>
-                <SelectContent>
-                    <SelectItem
-                        v-for="sponsor in sponsors"
-                        :key="sponsor.id"
-                        :value="String(sponsor.id)"
-                    >
-                        {{ sponsor.name }}
-                    </SelectItem>
-                </SelectContent>
-            </Select>
+                :options="sponsors"
+                :default-value="values.sponsor_id"
+                placeholder="Choose a sponsor"
+            />
             <InputError :message="errors.sponsor_id" />
         </div>
 
