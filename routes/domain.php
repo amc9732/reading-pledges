@@ -1,0 +1,8 @@
+<?php
+
+use App\Http\Controllers\Domain\StudentController;
+use Illuminate\Support\Facades\Route;
+
+Route::middleware(['auth', 'verified'])->group(function () {
+    Route::resource('students', StudentController::class);
+});
