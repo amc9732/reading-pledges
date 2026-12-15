@@ -31,3 +31,16 @@ test('deleting a user removes their students, sponsors, pledges and logs', funct
         ->and(ReadingLog::count())->toBe(0);
     expect(User::count())->toBe(0);
 });
+
+test('the demo seeder builds a read-a-thon with totals', function () {
+    $this->seed();
+
+    $user = User::where('email', 'test@example.com')->sole();
+
+    expect($user->students()->count())->toBe(5)
+        ->and($user->sponsors()->count())->toBe(4)
+        ->and(Pledge::count())->toBe(8)
+        ->and(ReadingLog::count())->toBe(20);
+
+    $this->actingAs($user)->get(route('dashboard'))->assertOk();
+});
