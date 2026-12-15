@@ -14,8 +14,7 @@ class DashboardController extends Controller
     public function __invoke(Request $request): Response
     {
         $students = $request->user()->students()
-            ->withSum('readingLogs', 'minutes')
-            ->with('pledges')
+            ->withTotals()
             ->get();
 
         return Inertia::render('Dashboard', [

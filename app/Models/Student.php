@@ -4,6 +4,8 @@ namespace App\Models;
 
 use Database\Factories\StudentFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -47,6 +49,18 @@ class Student extends Model
     public function readingLogs(): HasMany
     {
         return $this->hasMany(ReadingLog::class);
+    }
+
+    /**
+     * Preload what totalMinutes() and totalOwedCents() need, so listing
+     * many students runs a fixed number of queries.
+     *
+     * @param  Builder<Student>  $query
+     */
+    #[Scope]
+    protected function withTotals(Builder $query): void
+    {
+        $query->withSum('readingLogs', 'minutes')->with('pledges');
     }
 
     /**

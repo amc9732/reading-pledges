@@ -18,8 +18,7 @@ class StudentController extends Controller
     public function index(Request $request): Response
     {
         $students = $request->user()->students()
-            ->withSum('readingLogs', 'minutes')
-            ->with('pledges')
+            ->withTotals()
             ->orderBy('name')
             ->get()
             ->map(fn (Student $student) => [
