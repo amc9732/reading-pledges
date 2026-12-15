@@ -60,4 +60,15 @@ class Student extends Model
 
         return (int) $this->readingLogs()->sum('minutes');
     }
+
+    /**
+     * Total owed across all of this student's pledges, in cents.
+     * Eager load pledges (and withSum minutes) when calling this in a loop.
+     */
+    public function totalOwedCents(): int
+    {
+        $minutes = $this->totalMinutes();
+
+        return $this->pledges->sum(fn (Pledge $pledge) => $pledge->amountOwedCents($minutes));
+    }
 }

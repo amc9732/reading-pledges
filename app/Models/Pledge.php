@@ -60,4 +60,12 @@ class Pledge extends Model
 
         return $this->max_cents === null ? $amount : min($amount, $this->max_cents);
     }
+
+    /**
+     * Amount owed in cents for everything the student has read so far.
+     */
+    public function owedCents(): int
+    {
+        return $this->amountOwedCents($this->student->totalMinutes());
+    }
 }

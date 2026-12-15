@@ -2,8 +2,9 @@
 import { Head, Link } from '@inertiajs/vue3';
 import Heading from '@/components/Heading.vue';
 import { Button } from '@/components/ui/button';
+import { formatCents } from '@/lib/money';
 import { create, index, show } from '@/routes/sponsors';
-import type { SponsorWithPledgeCount } from '@/types';
+import type { SponsorWithTotals } from '@/types';
 
 defineOptions({
     layout: {
@@ -12,7 +13,7 @@ defineOptions({
 });
 
 defineProps<{
-    sponsors: SponsorWithPledgeCount[];
+    sponsors: SponsorWithTotals[];
 }>();
 </script>
 
@@ -43,6 +44,7 @@ defineProps<{
                         <th class="px-4 py-2 text-right font-medium">
                             Pledges
                         </th>
+                        <th class="px-4 py-2 text-right font-medium">Owes</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -58,9 +60,12 @@ defineProps<{
                                 >{{ sponsor.name }}</Link
                             >
                         </td>
-                        <td class="px-4 py-2">{{ sponsor.email ?? '—' }}</td>
+                        <td class="px-4 py-2">{{ sponsor.email ?? 'â€”' }}</td>
                         <td class="px-4 py-2 text-right tabular-nums">
                             {{ sponsor.pledges_count }}
+                        </td>
+                        <td class="px-4 py-2 text-right tabular-nums">
+                            {{ formatCents(sponsor.owed_cents) }}
                         </td>
                     </tr>
                 </tbody>

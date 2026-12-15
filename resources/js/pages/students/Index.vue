@@ -2,8 +2,9 @@
 import { Head, Link } from '@inertiajs/vue3';
 import Heading from '@/components/Heading.vue';
 import { Button } from '@/components/ui/button';
+import { formatCents } from '@/lib/money';
 import { create, index, show } from '@/routes/students';
-import type { StudentWithMinutes } from '@/types';
+import type { StudentWithTotals } from '@/types';
 
 defineOptions({
     layout: {
@@ -12,7 +13,7 @@ defineOptions({
 });
 
 defineProps<{
-    students: StudentWithMinutes[];
+    students: StudentWithTotals[];
 }>();
 </script>
 
@@ -43,6 +44,7 @@ defineProps<{
                         <th class="px-4 py-2 text-right font-medium">
                             Minutes read
                         </th>
+                        <th class="px-4 py-2 text-right font-medium">Raised</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -58,9 +60,12 @@ defineProps<{
                                 >{{ student.name }}</Link
                             >
                         </td>
-                        <td class="px-4 py-2">{{ student.grade ?? '—' }}</td>
+                        <td class="px-4 py-2">{{ student.grade ?? 'â€”' }}</td>
                         <td class="px-4 py-2 text-right tabular-nums">
                             {{ student.minutes }}
+                        </td>
+                        <td class="px-4 py-2 text-right tabular-nums">
+                            {{ formatCents(student.owed_cents) }}
                         </td>
                     </tr>
                 </tbody>

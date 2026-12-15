@@ -4,8 +4,9 @@ export type Student = {
     grade: string | null;
 };
 
-export type StudentWithMinutes = Student & {
+export type StudentWithTotals = Student & {
     minutes: number;
+    owed_cents: number;
 };
 
 export type Sponsor = {
@@ -15,8 +16,9 @@ export type Sponsor = {
     phone: string | null;
 };
 
-export type SponsorWithPledgeCount = Sponsor & {
+export type SponsorWithTotals = Sponsor & {
     pledges_count: number;
+    owed_cents: number;
 };
 
 export type Option = {
@@ -34,10 +36,13 @@ export type Pledge = {
 
 export type StudentPledge = Omit<Pledge, 'student_id' | 'sponsor_id'> & {
     sponsor: Option;
+    owed_cents: number;
 };
 
 export type SponsorPledge = Omit<Pledge, 'student_id' | 'sponsor_id'> & {
     student: Option;
+    minutes: number;
+    owed_cents: number;
 };
 
 export type ReadingLog = {

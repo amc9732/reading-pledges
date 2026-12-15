@@ -19,11 +19,13 @@ class StudentController extends Controller
     {
         $students = $request->user()->students()
             ->withSum('readingLogs', 'minutes')
+            ->with('pledges')
             ->orderBy('name')
             ->get()
             ->map(fn (Student $student) => [
                 ...$this->present($student),
                 'minutes' => $student->totalMinutes(),
+                'owed_cents' => $student->totalOwedCents(),
             ]);
 
         return Inertia::render('students/Index', ['students' => $students]);
@@ -47,14 +49,16 @@ class StudentController extends Controller
     {
         Gate::authorize('view', $student);
 
+        $student->loadSum('readingLogs', 'minutes')->load('pledges.sponsor:id,name');
+        $minutes = $student->totalMinutes();
+
         return Inertia::render('students/Show', [
             'student' => [
                 ...$this->present($student),
-                'minutes' => $student->totalMinutes(),
+                'minutes' => $minutes,
+                'owed_cents' => $student->totalOwedCents(),
             ],
-            'pledges' => $student->pledges()
-                ->with('sponsor:id,name')
-                ->get()
+            'pledges' => $student->pledges
                 ->sortBy('sponsor.name')
                 ->values()
                 ->map(fn (Pledge $pledge) => [
@@ -62,6 +66,7 @@ class StudentController extends Controller
                     'sponsor' => ['id' => $pledge->sponsor->id, 'name' => $pledge->sponsor->name],
                     'cents_per_minute' => $pledge->cents_per_minute,
                     'max_cents' => $pledge->max_cents,
+                    'owed_cents' => $pledge->amountOwedCents($minutes),
                 ]),
             'readingLogs' => $student->readingLogs()
                 ->orderByDesc('read_on')

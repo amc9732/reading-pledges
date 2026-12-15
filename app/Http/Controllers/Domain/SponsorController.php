@@ -17,12 +17,13 @@ class SponsorController extends Controller
     public function index(Request $request): Response
     {
         $sponsors = $request->user()->sponsors()
-            ->withCount('pledges')
+            ->with(['pledges.student' => fn ($query) => $query->withSum('readingLogs', 'minutes')])
             ->orderBy('name')
             ->get()
             ->map(fn (Sponsor $sponsor) => [
                 ...$this->present($sponsor),
-                'pledges_count' => (int) $sponsor->pledges_count,
+                'pledges_count' => $sponsor->pledges->count(),
+                'owed_cents' => $sponsor->totalOwedCents(),
             ]);
 
         return Inertia::render('sponsors/Index', ['sponsors' => $sponsors]);
@@ -46,11 +47,14 @@ class SponsorController extends Controller
     {
         Gate::authorize('view', $sponsor);
 
+        $sponsor->load(['pledges.student' => fn ($query) => $query->withSum('readingLogs', 'minutes')]);
+
         return Inertia::render('sponsors/Show', [
-            'sponsor' => $this->present($sponsor),
-            'pledges' => $sponsor->pledges()
-                ->with('student:id,name')
-                ->get()
+            'sponsor' => [
+                ...$this->present($sponsor),
+                'owed_cents' => $sponsor->totalOwedCents(),
+            ],
+            'pledges' => $sponsor->pledges
                 ->sortBy('student.name')
                 ->values()
                 ->map(fn (Pledge $pledge) => [
@@ -58,6 +62,8 @@ class SponsorController extends Controller
                     'student' => ['id' => $pledge->student->id, 'name' => $pledge->student->name],
                     'cents_per_minute' => $pledge->cents_per_minute,
                     'max_cents' => $pledge->max_cents,
+                    'minutes' => $pledge->student->totalMinutes(),
+                    'owed_cents' => $pledge->owedCents(),
                 ]),
         ]);
     }

@@ -3,6 +3,7 @@ import { Head, Link, setLayoutProps } from '@inertiajs/vue3';
 import SponsorController from '@/actions/App/Http/Controllers/Domain/SponsorController';
 import ConfirmDelete from '@/components/ConfirmDelete.vue';
 import Heading from '@/components/Heading.vue';
+import StatCard from '@/components/StatCard.vue';
 import { Button } from '@/components/ui/button';
 import { formatCents, formatRate } from '@/lib/money';
 import { create as createPledge, edit as editPledge } from '@/routes/pledges';
@@ -11,7 +12,7 @@ import { show as showStudent } from '@/routes/students';
 import type { Sponsor, SponsorPledge } from '@/types';
 
 const props = defineProps<{
-    sponsor: Sponsor;
+    sponsor: Sponsor & { owed_cents: number };
     pledges: SponsorPledge[];
 }>();
 
@@ -33,7 +34,7 @@ setLayoutProps({
                 :description="
                     [sponsor.email, sponsor.phone]
                         .filter(Boolean)
-                        .join(' · ') || undefined
+                        .join(' Â· ') || undefined
                 "
             />
             <div class="flex gap-2">
@@ -47,6 +48,15 @@ setLayoutProps({
                     description="This also deletes the sponsor's pledges. It cannot be undone."
                 />
             </div>
+        </div>
+
+        <div class="grid gap-4 sm:grid-cols-3">
+            <StatCard
+                label="Owes in total"
+                :value="formatCents(sponsor.owed_cents)"
+                hint="Across all pledges, after caps"
+            />
+            <StatCard label="Students sponsored" :value="pledges.length" />
         </div>
 
         <section class="flex flex-col gap-3">
@@ -72,6 +82,12 @@ setLayoutProps({
                             <th class="px-4 py-2 font-medium">Student</th>
                             <th class="px-4 py-2 font-medium">Rate</th>
                             <th class="px-4 py-2 font-medium">Cap</th>
+                            <th class="px-4 py-2 text-right font-medium">
+                                Minutes
+                            </th>
+                            <th class="px-4 py-2 text-right font-medium">
+                                Owed
+                            </th>
                             <th class="px-4 py-2"></th>
                         </tr>
                     </thead>
@@ -97,6 +113,12 @@ setLayoutProps({
                                         ? 'No cap'
                                         : formatCents(pledge.max_cents)
                                 }}
+                            </td>
+                            <td class="px-4 py-2 text-right tabular-nums">
+                                {{ pledge.minutes }}
+                            </td>
+                            <td class="px-4 py-2 text-right tabular-nums">
+                                {{ formatCents(pledge.owed_cents) }}
                             </td>
                             <td class="px-4 py-2 text-right">
                                 <Link
