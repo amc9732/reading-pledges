@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Domain;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Domain\SponsorRequest;
+use App\Models\Pledge;
 use App\Models\Sponsor;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -45,7 +46,20 @@ class SponsorController extends Controller
     {
         Gate::authorize('view', $sponsor);
 
-        return Inertia::render('sponsors/Show', ['sponsor' => $this->present($sponsor)]);
+        return Inertia::render('sponsors/Show', [
+            'sponsor' => $this->present($sponsor),
+            'pledges' => $sponsor->pledges()
+                ->with('student:id,name')
+                ->get()
+                ->sortBy('student.name')
+                ->values()
+                ->map(fn (Pledge $pledge) => [
+                    'id' => $pledge->id,
+                    'student' => ['id' => $pledge->student->id, 'name' => $pledge->student->name],
+                    'cents_per_minute' => $pledge->cents_per_minute,
+                    'max_cents' => $pledge->max_cents,
+                ]),
+        ]);
     }
 
     public function edit(Sponsor $sponsor): Response

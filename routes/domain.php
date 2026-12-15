@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Domain\PledgeController;
 use App\Http\Controllers\Domain\SponsorController;
 use App\Http\Controllers\Domain\StudentController;
 use Illuminate\Support\Facades\Route;
@@ -7,4 +8,5 @@ use Illuminate\Support\Facades\Route;
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::resource('students', StudentController::class);
     Route::resource('sponsors', SponsorController::class);
+    Route::resource('pledges', PledgeController::class)->except(['index', 'show']);
 });

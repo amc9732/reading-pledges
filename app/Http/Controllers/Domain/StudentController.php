@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Domain;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Domain\StudentRequest;
+use App\Models\Pledge;
 use App\Models\Student;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -50,6 +51,17 @@ class StudentController extends Controller
                 ...$this->present($student),
                 'minutes' => $student->totalMinutes(),
             ],
+            'pledges' => $student->pledges()
+                ->with('sponsor:id,name')
+                ->get()
+                ->sortBy('sponsor.name')
+                ->values()
+                ->map(fn (Pledge $pledge) => [
+                    'id' => $pledge->id,
+                    'sponsor' => ['id' => $pledge->sponsor->id, 'name' => $pledge->sponsor->name],
+                    'cents_per_minute' => $pledge->cents_per_minute,
+                    'max_cents' => $pledge->max_cents,
+                ]),
         ]);
     }
 

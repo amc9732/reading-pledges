@@ -4,11 +4,15 @@ import StudentController from '@/actions/App/Http/Controllers/Domain/StudentCont
 import ConfirmDelete from '@/components/ConfirmDelete.vue';
 import Heading from '@/components/Heading.vue';
 import { Button } from '@/components/ui/button';
+import { formatCents, formatRate } from '@/lib/money';
+import { create as createPledge, edit as editPledge } from '@/routes/pledges';
+import { show as showSponsor } from '@/routes/sponsors';
 import { edit, index, show } from '@/routes/students';
-import type { StudentWithMinutes } from '@/types';
+import type { StudentPledge, StudentWithMinutes } from '@/types';
 
 const props = defineProps<{
     student: StudentWithMinutes;
+    pledges: StudentPledge[];
 }>();
 
 setLayoutProps({
@@ -51,5 +55,67 @@ setLayoutProps({
                 </p>
             </div>
         </div>
+
+        <section class="flex flex-col gap-3">
+            <div class="flex items-center justify-between gap-4">
+                <Heading variant="small" title="Pledges" />
+                <Button size="sm" variant="outline" as-child>
+                    <Link
+                        :href="createPledge({ query: { student: student.id } })"
+                        >Add pledge</Link
+                    >
+                </Button>
+            </div>
+            <p
+                v-if="pledges.length === 0"
+                class="text-sm text-muted-foreground"
+            >
+                No pledges for this student yet.
+            </p>
+            <div v-else class="overflow-x-auto rounded-xl border">
+                <table class="w-full text-sm">
+                    <thead class="bg-muted/50 text-left text-muted-foreground">
+                        <tr>
+                            <th class="px-4 py-2 font-medium">Sponsor</th>
+                            <th class="px-4 py-2 font-medium">Rate</th>
+                            <th class="px-4 py-2 font-medium">Cap</th>
+                            <th class="px-4 py-2"></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr
+                            v-for="pledge in pledges"
+                            :key="pledge.id"
+                            class="border-t"
+                        >
+                            <td class="px-4 py-2">
+                                <Link
+                                    :href="showSponsor(pledge.sponsor.id)"
+                                    class="hover:underline"
+                                    >{{ pledge.sponsor.name }}</Link
+                                >
+                            </td>
+                            <td class="px-4 py-2 tabular-nums">
+                                {{ formatRate(pledge.cents_per_minute) }}
+                            </td>
+                            <td class="px-4 py-2 tabular-nums">
+                                {{
+                                    pledge.max_cents === null
+                                        ? 'No cap'
+                                        : formatCents(pledge.max_cents)
+                                }}
+                            </td>
+                            <td class="px-4 py-2 text-right">
+                                <Link
+                                    :href="editPledge(pledge.id)"
+                                    class="text-muted-foreground hover:underline"
+                                    >Edit</Link
+                                >
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
     </div>
 </template>
