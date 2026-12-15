@@ -6,7 +6,6 @@ import {
     GraduationCap,
     HandCoins,
     LayoutGrid,
-    Trophy,
 } from '@lucide/vue';
 import AppLogo from '@/components/AppLogo.vue';
 import NavFooter from '@/components/NavFooter.vue';
@@ -21,7 +20,7 @@ import {
     SidebarMenuButton,
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
-import { dashboard, progress } from '@/routes';
+import { dashboard } from '@/routes';
 import { index as sponsorsIndex } from '@/routes/sponsors';
 import { index as studentsIndex } from '@/routes/students';
 import type { NavItem } from '@/types';
@@ -31,11 +30,6 @@ const mainNavItems: NavItem[] = [
         title: 'Dashboard',
         href: dashboard(),
         icon: LayoutGrid,
-    },
-    {
-        title: 'Progress',
-        href: progress(),
-        icon: Trophy,
     },
     {
         title: 'Students',

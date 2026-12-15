@@ -49,10 +49,6 @@ test('an uncapped pledge owes rate × total minutes everywhere it is shown', fun
     $this->get(route('sponsors.index'))->assertInertia(fn (Assert $page) => $page
         ->where('sponsors.0.owed_cents', $expectedCents));
 
-    $this->get(route('progress'))->assertInertia(fn (Assert $page) => $page
-        ->where('students.0.raised_cents', $expectedCents)
-        ->where('totals.raised_cents', $expectedCents));
-
     $this->get(route('dashboard'))->assertInertia(fn (Assert $page) => $page
         ->where('stats.owed_cents', $expectedCents));
 })->with([
