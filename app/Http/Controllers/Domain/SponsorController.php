@@ -1,0 +1,92 @@
+<?php
+
+namespace App\Http\Controllers\Domain;
+
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Domain\SponsorRequest;
+use App\Models\Sponsor;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
+use Inertia\Inertia;
+use Inertia\Response;
+
+class SponsorController extends Controller
+{
+    public function index(Request $request): Response
+    {
+        $sponsors = $request->user()->sponsors()
+            ->withCount('pledges')
+            ->orderBy('name')
+            ->get()
+            ->map(fn (Sponsor $sponsor) => [
+                ...$this->present($sponsor),
+                'pledges_count' => (int) $sponsor->pledges_count,
+            ]);
+
+        return Inertia::render('sponsors/Index', ['sponsors' => $sponsors]);
+    }
+
+    public function create(): Response
+    {
+        return Inertia::render('sponsors/Create');
+    }
+
+    public function store(SponsorRequest $request): RedirectResponse
+    {
+        $sponsor = $request->user()->sponsors()->create($request->validated());
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Sponsor added.')]);
+
+        return to_route('sponsors.show', $sponsor);
+    }
+
+    public function show(Sponsor $sponsor): Response
+    {
+        Gate::authorize('view', $sponsor);
+
+        return Inertia::render('sponsors/Show', ['sponsor' => $this->present($sponsor)]);
+    }
+
+    public function edit(Sponsor $sponsor): Response
+    {
+        Gate::authorize('update', $sponsor);
+
+        return Inertia::render('sponsors/Edit', ['sponsor' => $this->present($sponsor)]);
+    }
+
+    public function update(SponsorRequest $request, Sponsor $sponsor): RedirectResponse
+    {
+        Gate::authorize('update', $sponsor);
+
+        $sponsor->update($request->validated());
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Sponsor updated.')]);
+
+        return to_route('sponsors.show', $sponsor);
+    }
+
+    public function destroy(Sponsor $sponsor): RedirectResponse
+    {
+        Gate::authorize('delete', $sponsor);
+
+        $sponsor->delete();
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Sponsor deleted.')]);
+
+        return to_route('sponsors.index');
+    }
+
+    /**
+     * @return array{id: int, name: string, email: string|null, phone: string|null}
+     */
+    private function present(Sponsor $sponsor): array
+    {
+        return [
+            'id' => $sponsor->id,
+            'name' => $sponsor->name,
+            'email' => $sponsor->email,
+            'phone' => $sponsor->phone,
+        ];
+    }
+}

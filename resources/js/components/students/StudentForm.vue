@@ -8,7 +8,7 @@ import type { Student } from '@/types';
 import type { RouteFormDefinition } from '@/wayfinder';
 
 defineProps<{
-    form: RouteFormDefinition<'get' | 'post'>;
+    form: RouteFormDefinition<'post'>;
     student?: Student;
     submitLabel: string;
 }>();

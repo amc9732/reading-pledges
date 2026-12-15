@@ -7,3 +7,14 @@ export type Student = {
 export type StudentWithMinutes = Student & {
     minutes: number;
 };
+
+export type Sponsor = {
+    id: number;
+    name: string;
+    email: string | null;
+    phone: string | null;
+};
+
+export type SponsorWithPledgeCount = Sponsor & {
+    pledges_count: number;
+};

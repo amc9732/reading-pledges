@@ -18,6 +18,7 @@ use Illuminate\Support\Carbon;
  * @property string|null $phone
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property int|null $pledges_count
  */
 #[Fillable(['name', 'email', 'phone'])]
 class Sponsor extends Model
